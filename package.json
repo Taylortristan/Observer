@@ -1,0 +1,15 @@
+{
+  "name": "observer-network-management",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local MikroTik network observability dashboard",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "nodemailer": "^9.0.5"
+  }
+}

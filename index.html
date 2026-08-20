@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Observer | Network operations</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+      <style>
+        .connection-banner{display:flex;align-items:center;gap:8px;margin-top:13px;font-size:11px}.connection-banner .banner-dot{width:7px;height:7px;border-radius:50%;background:var(--coral)}.connection-banner.connected{color:var(--lime)}.connection-banner.connected .banner-dot{background:var(--lime)}.connection-banner.offline,.connection-banner.unconfigured{color:#e9a18b}.status-pill.warning{background:#402b25;color:#efaa92}.empty-state{padding:18px 0;color:#7d887e;font-size:11px}
+      </style>
+  </head>
+  <body>
+    <section class="auth-screen" id="authScreen" hidden>
+      <div class="auth-brand"><img src="the-observer-logo.svg" alt="The Observer"></div>
+      <div class="auth-card" id="loginCard">
+        <p class="eyebrow">LOCAL NETWORK OPERATIONS</p><h1>Sign in to The Observer</h1><p class="auth-copy">Your dashboard is private to this device. Sign in to access your network connection and live telemetry.</p>
+        <form id="loginForm"><label>Email<input name="email" type="email" autocomplete="username" placeholder="you@example.com" required></label><label>Password<input name="password" type="password" autocomplete="current-password" placeholder="Your Observer password" required></label><button class="auth-button" type="submit">Sign in <span>↗</span></button><p class="form-message" id="loginMessage"></p></form>
+      </div>
+      <div class="auth-card setup-card" id="setupCard" hidden>
+        <p class="eyebrow">FIRST-RUN SETUP</p><h1>Connect your network</h1><p class="auth-copy">Add the MikroTik RouterOS gateway that runs your public Wi-Fi. These details are stored locally on this server.</p>
+        <form id="setupForm"><div class="form-row"><label>Network name<input name="networkName" placeholder="Community Wi-Fi" required></label><label>Router location<input name="routerLocation" placeholder="Main site / closet" required></label></div><label>RouterOS URL<input name="routerUrl" type="url" placeholder="https://192.168.88.1" required></label><div class="form-row"><label>RouterOS user<input name="routerUser" autocomplete="username" placeholder="observer-readonly" required></label><label>RouterOS password<input name="routerPassword" type="password" autocomplete="new-password" required></label></div><div class="setup-divider"></div><label>Observer email<input name="email" type="email" autocomplete="username" placeholder="you@example.com" required></label><label>Create Observer password <small>10 characters minimum</small><input name="password" type="password" autocomplete="new-password" minlength="10" required></label><button class="auth-button" type="submit">Save setup <span>↗</span></button><p class="form-message" id="setupMessage"></p></form>
+        <div class="setup-confirmation" id="setupConfirmation" hidden><span class="confirmation-mark">✓</span><h2>Setup saved locally</h2><p>Your Observer account and network details are stored on this server. Continue to sign in and open your dashboard.</p><button class="auth-button" id="continueToLogin" type="button">Continue to sign in <span>↗</span></button></div>
+      </div>
+    </section>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand"><img src="the-observer-logo.svg" alt="The Observer"></div>
+        <div class="workspace-select"><span class="workspace-dot"></span><span id="networkName">Your network</span><span class="chevron">⌄</span></div>
+        <nav class="nav-list" aria-label="Primary navigation">
+          <p class="nav-label">Monitor</p>
+          <a class="nav-item active" href="#overview"><span class="nav-icon">◈</span>Overview</a>
+          <a class="nav-item" href="#topology"><span class="nav-icon">⌘</span>Topology <b>12</b></a>
+          <a class="nav-item" href="#traffic"><span class="nav-icon">⌁</span>Traffic</a>
+          <a class="nav-item" href="#users"><span class="nav-icon">♙</span>Users <b>24</b></a>
+          <p class="nav-label nav-label-spaced">Manage</p>
+          <a class="nav-item" href="#devices"><span class="nav-icon">▣</span>Devices</a>
+          <a class="nav-item" href="#locations" data-view="locations"><span class="nav-icon">⌖</span>Locations</a>
+          <a class="nav-item" href="#settings" data-view="settings"><span class="nav-icon">⚙</span>Settings</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="support-card"><span class="support-icon">?</span><div><strong>Need a hand?</strong><small>Visit the help center</small></div><span>↗</span></div>
+          <div class="profile"><span class="avatar" id="profileInitials">OP</span><div><strong id="profileEmail">Operator</strong><small>Network administrator</small></div><button class="logout-button" id="logoutButton">Sign out</button></div>
+        </div>
+      </aside>
+
+      <main class="main-content" id="overview">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>Workspace</span><span>/</span><strong>Overview</strong></div>
+          <div class="top-actions"><span class="sync"><span class="pulse"></span>Synced just now</span><button class="icon-button" aria-label="Notifications">♢<span class="notification-dot"></span></button><button class="command-button">⌘ K</button></div>
+        </header>
+        <div class="page-heading"><div><p class="eyebrow">WEDNESDAY, AUGUST 19, 2026</p><h1>Network overview <span>✦</span></h1><p class="subtitle">Connecting to your MikroTik gateway...</p><div class="connection-banner unconfigured" id="connectionBanner" hidden><span class="banner-dot"></span><strong>Connect Observer to your MikroTik gateway</strong></div></div><button class="outline-button" id="refreshButton"><span>↻</span> Refresh data</button></div>
+
+        <section class="metric-grid" aria-label="Network summary">
+          <article class="metric-card"><div class="metric-top"><span>Network health</span><span class="status-pill healthy">Healthy</span></div><div class="metric-value">98.7<span class="metric-unit">%</span></div><div class="metric-foot"><span class="trend up">↗ 1.4%</span><span>vs last week</span><div class="mini-bars health-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></article>
+          <article class="metric-card"><div class="metric-top"><span>Active devices</span><span class="metric-icon">◉</span></div><div class="metric-value">128</div><div class="metric-foot"><span class="trend up">↗ 8.2%</span><span>vs last week</span><div class="mini-bars device-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></article>
+          <article class="metric-card"><div class="metric-top"><span>Bandwidth used</span><span class="metric-icon">⌁</span></div><div class="metric-value">384<span class="metric-unit"> Mbps</span></div><div class="metric-foot"><span class="trend down">↘ 3.1%</span><span>vs last week</span><div class="mini-bars traffic-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></article>
+          <article class="metric-card"><div class="metric-top"><span>Uptime</span><span class="metric-icon">◷</span></div><div class="metric-value">14<span class="metric-unit">d 06h</span></div><div class="metric-foot"><span class="trend neutral">— 0.0%</span><span>since last outage</span><div class="uptime-line"><span></span></div></div></article>
+        </section>
+
+        <section class="panel alerts-panel" id="alerts"><div class="panel-header"><div><h2>Network alerts</h2><p>Conditions that may need attention</p></div><span class="alert-count" id="alertCount">--</span></div><div class="alert-list" id="alertList"><p class="empty-state">Waiting for live router health...</p></div><div class="session-analysis" id="sessionAnalysis"><div class="analysis-heading"><strong>Session termination analysis</strong><small>Waiting for RouterOS logs...</small></div></div></section>
+
+        <section class="content-grid">
+          <article class="panel topology-panel" id="topology">
+            <div class="panel-header"><div><h2>Network topology</h2><p>Live map of your connected infrastructure</p></div><div class="panel-controls"><span class="live-indicator"><i></i> Live</span><button class="small-button">⌗ Fit view</button><button class="small-button">•••</button></div></div>
+            <div class="topology-map">
+              <div class="map-toolbar"><button class="zoom active">+</button><button class="zoom">−</button><span></span><button class="map-tool">⌖</button></div>
+              <div class="zone zone-one">MAIN OFFICE <small>12 DEVICES</small></div><div class="zone zone-two">MEETING ROOMS <small>8 DEVICES</small></div><div class="zone zone-three">STUDIO <small>5 DEVICES</small></div>
+              <svg class="connections" viewBox="0 0 800 390" preserveAspectRatio="none" aria-hidden="true"><path d="M400 206 C 316 171, 246 131, 161 110"/><path d="M400 206 C 490 168, 565 123, 650 104"/><path d="M400 206 C 310 244, 230 280, 144 309"/><path d="M400 206 C 497 250, 572 287, 668 316"/><path class="faint" d="M161 110 C 220 145, 250 195, 310 260"/><path class="faint" d="M650 104 C 585 150, 550 200, 490 270"/><circle cx="400" cy="206" r="7"/><circle cx="161" cy="110" r="5"/><circle cx="650" cy="104" r="5"/><circle cx="144" cy="309" r="5"/><circle cx="668" cy="316" r="5"/></svg>
+              <div class="node router-node"><div class="node-core router"><span>⌁</span><em></em></div><strong>Core router</strong><small>10.0.0.1 · Online</small><label>HQ / 1st floor</label></div>
+              <div class="node node-a"><div class="node-core access"><span>⌁</span><em></em></div><strong>AP · East wing</strong><small>34 devices</small></div><div class="node node-b"><div class="node-core access"><span>⌁</span><em></em></div><strong>AP · West wing</strong><small>26 devices</small></div><div class="node node-c"><div class="node-core access"><span>⌁</span><em></em></div><strong>AP · Studio</strong><small>18 devices</small></div><div class="node node-d"><div class="node-core access"><span>⌁</span><em></em></div><strong>AP · Lounge</strong><small>12 devices</small></div>
+              <div class="map-legend"><span><i class="legend-router"></i>Router</span><span><i class="legend-ap"></i>Access point / interface</span><span><i class="legend-link"></i>Node link</span></div>
+            </div>
+            <div class="topology-node-strip"><span class="strip-label">LIVE NODE PATH</span><div id="topologyNodes"><span class="empty-state">Waiting for topology data...</span></div></div>
+          </article>
+          <article class="panel traffic-panel" id="traffic"><div class="panel-header"><div><h2>Internet traffic</h2><p>Bandwidth usage over the last 24 hours</p></div><button class="range-button">24 hours⌄</button></div><div class="traffic-total"><strong>384</strong><span>Mbps now</span><i class="trend up">↗ 12.6%</i></div><div class="chart-wrap"><div class="chart-y"><span>600</span><span>400</span><span>200</span><span>0</span></div><svg class="traffic-chart" viewBox="0 0 450 180" preserveAspectRatio="none" aria-label="Traffic line chart"><defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b9e86b" stop-opacity=".26"/><stop offset="1" stop-color="#b9e86b" stop-opacity="0"/></linearGradient></defs><path class="area" d="M0 146 C30 140, 35 102, 60 118 S89 135, 112 92 S145 125, 167 94 S198 74, 223 100 S252 62, 277 83 S307 66, 336 88 S364 37, 388 68 S420 58, 450 30 V180 H0Z"/><path class="line" d="M0 146 C30 140, 35 102, 60 118 S89 135, 112 92 S145 125, 167 94 S198 74, 223 100 S252 62, 277 83 S307 66, 336 88 S364 37, 388 68 S420 58, 450 30"/><circle cx="450" cy="30" r="5"/></svg></div><div class="chart-x"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>Now</span></div><div class="traffic-key"><span><i class="download"></i>Download <b>286 Mbps</b></span><span><i class="upload"></i>Upload <b>98 Mbps</b></span></div></article>
+        </section>
+
+        <section class="bottom-grid">
+          <article class="panel users-panel" id="users"><div class="panel-header"><div><h2>Active users</h2><p>People connected right now</p></div><div class="list-tools"><input id="userSearch" type="search" placeholder="Search clients" aria-label="Search clients"><select id="userFilter" aria-label="Filter clients"><option value="all">All clients</option><option value="fast">High usage</option></select></div></div><div class="user-list"><p class="empty-state">Waiting for live clients...</p></div></article>
+          <article class="panel devices-panel" id="devices"><div class="panel-header"><div><h2>Network interfaces</h2><p>Live router and access-point health</p></div><span class="view-link" id="deviceCount">-- interfaces</span></div><div class="device-list"><p class="empty-state">Waiting for live interfaces...</p></div></article>
+        </section>
+        <footer><span>The Observer Network Management</span><span>Last checked <b id="lastChecked">just now</b></span></footer>
+      </main>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
